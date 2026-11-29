@@ -14289,3 +14289,116 @@ function createServerHealthReport585() {
         checkedAt: new Date().toISOString()
     };
 }
+
+// 586. Create application log entry
+function createAppLogEntry586(level, message, metadata = {}) {
+    return {
+        id: crypto.randomUUID(),
+        level,
+        message,
+        metadata,
+        timestamp: new Date().toISOString()
+    };
+}
+
+// 587. Create error log entry
+function createErrorLogEntry587(error) {
+    return {
+        name: error?.name || "UnknownError",
+        message: error?.message || "Unknown error occurred",
+        timestamp: new Date().toISOString()
+    };
+}
+
+// 588. Check whether an error is operational
+function isOperationalError588(error) {
+    return Boolean(error && error.isOperational === true);
+}
+
+// 589. Create application error
+function createAppError589(message, statusCode = 500) {
+    const error = new Error(message);
+
+    error.statusCode = statusCode;
+    error.isOperational = true;
+
+    return error;
+}
+
+// 590. Normalize application log level
+function normalizeLogLevel590(level) {
+    const allowedLevels = ["debug", "info", "warn", "error"];
+
+    if (typeof level !== "string") {
+        return "info";
+    }
+
+    const normalized = level.toLowerCase();
+
+    return allowedLevels.includes(normalized)
+        ? normalized
+        : "info";
+}
+
+// 591. Filter logs by minimum severity
+function filterLogsByLevel591(logs, minimumLevel = "info") {
+    const levels = ["debug", "info", "warn", "error"];
+    const minimumIndex = levels.indexOf(minimumLevel);
+
+    if (!Array.isArray(logs) || minimumIndex === -1) {
+        return [];
+    }
+
+    return logs.filter(log => {
+        const logIndex = levels.indexOf(log.level);
+        return logIndex >= minimumIndex;
+    });
+}
+
+// 592. Create application event record
+function createAppEvent592(eventName, details = {}) {
+    return {
+        eventName,
+        details,
+        timestamp: Date.now()
+    };
+}
+
+// 593. Count application errors
+function countApplicationErrors593(logs) {
+    if (!Array.isArray(logs)) {
+        return 0;
+    }
+
+    return logs.filter(log => log.level === "error").length;
+}
+
+// 594. Calculate average response duration
+function calculateAverageDuration594(durations) {
+    if (
+        !Array.isArray(durations) ||
+        durations.length === 0 ||
+        !durations.every(
+            duration => Number.isFinite(duration) && duration >= 0
+        )
+    ) {
+        return 0;
+    }
+
+    const total = durations.reduce(
+        (sum, duration) => sum + duration,
+        0
+    );
+
+    return Number((total / durations.length).toFixed(2));
+}
+
+// 595. Create application monitoring report
+function createMonitoringReport595(logs, durations) {
+    return {
+        totalLogs: Array.isArray(logs) ? logs.length : 0,
+        errorCount: countApplicationErrors593(logs),
+        averageDuration: calculateAverageDuration594(durations),
+        generatedAt: new Date().toISOString()
+    };
+}
