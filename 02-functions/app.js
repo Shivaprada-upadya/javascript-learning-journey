@@ -14402,3 +14402,149 @@ function createMonitoringReport595(logs, durations) {
         generatedAt: new Date().toISOString()
     };
 }
+
+// 586. Create application log entry
+function createAppLog586(level, message) {
+    return {
+        id: crypto.randomUUID(),
+        level,
+        message,
+        timestamp: new Date().toISOString()
+    };
+}
+
+// 587. Create structured error log
+function createErrorLog587(error) {
+    return {
+        name: error?.name || "Error",
+        message: error?.message || "Unknown error",
+        timestamp: new Date().toISOString()
+    };
+}
+
+// 588. Normalize log level
+function normalizeLogLevel588(level) {
+    const validLevels588 = ["debug", "info", "warn", "error"];
+
+    const normalized588 = String(level).toLowerCase();
+
+    return validLevels588.includes(normalized588)
+        ? normalized588
+        : "info";
+}
+
+// 589. Filter logs by level
+function filterLogsByLevel589(logs, level) {
+    if (!Array.isArray(logs)) {
+        return [];
+    }
+
+    const targetLevel589 = normalizeLogLevel588(level);
+
+    return logs.filter(
+        log => normalizeLogLevel588(log.level) === targetLevel589
+    );
+}
+
+// 590. Filter logs by time range
+function filterLogsByTime590(logs, startTime, endTime) {
+    if (!Array.isArray(logs)) {
+        return [];
+    }
+
+    const start590 = new Date(startTime).getTime();
+    const end590 = new Date(endTime).getTime();
+
+    if (
+        !Number.isFinite(start590) ||
+        !Number.isFinite(end590) ||
+        start590 > end590
+    ) {
+        return [];
+    }
+
+    return logs.filter(log => {
+        const timestamp590 = new Date(log.timestamp).getTime();
+
+        return (
+            Number.isFinite(timestamp590) &&
+            timestamp590 >= start590 &&
+            timestamp590 <= end590
+        );
+    });
+}
+
+// 591. Count application errors
+function countApplicationErrors591(logs) {
+    if (!Array.isArray(logs)) {
+        return 0;
+    }
+
+    return logs.filter(
+        log => normalizeLogLevel588(log.level) === "error"
+    ).length;
+}
+
+// 592. Create error summary
+function createErrorSummary592(logs) {
+    if (!Array.isArray(logs)) {
+        return {
+            total: 0,
+            errors: 0,
+            warnings: 0
+        };
+    }
+
+    return {
+        total: logs.length,
+        errors: logs.filter(
+            log => normalizeLogLevel588(log.level) === "error"
+        ).length,
+        warnings: logs.filter(
+            log => normalizeLogLevel588(log.level) === "warn"
+        ).length
+    };
+}
+
+// 593. Create application monitoring event
+function createMonitoringEvent593(eventName, details = {}) {
+    return {
+        id: crypto.randomUUID(),
+        eventName,
+        details,
+        occurredAt: new Date().toISOString()
+    };
+}
+
+// 594. Calculate error rate
+function calculateErrorRate594(totalRequests, failedRequests) {
+    if (
+        !Number.isFinite(totalRequests) ||
+        !Number.isFinite(failedRequests) ||
+        totalRequests <= 0 ||
+        failedRequests < 0 ||
+        failedRequests > totalRequests
+    ) {
+        return 0;
+    }
+
+    return Number(
+        ((failedRequests / totalRequests) * 100).toFixed(2)
+    );
+}
+
+// 595. Create application monitoring report
+function createMonitoringReport595(logs, totalRequests = 0) {
+    const summary595 = createErrorSummary592(logs);
+    const errorRate595 = calculateErrorRate594(
+        totalRequests,
+        summary595.errors
+    );
+
+    return {
+        logSummary: summary595,
+        totalRequests,
+        errorRate: errorRate595,
+        generatedAt: new Date().toISOString()
+    };
+}
