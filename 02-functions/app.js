@@ -14548,3 +14548,129 @@ function createMonitoringReport595(logs, totalRequests = 0) {
         generatedAt: new Date().toISOString()
     };
 }
+
+// 586. Create application log entry
+function createAppLogEntry586(level, message, metadata = {}) {
+    return {
+        id: crypto.randomUUID(),
+        level,
+        message,
+        metadata,
+        timestamp: new Date().toISOString()
+    };
+}
+
+// 587. Check whether log level is valid
+function isValidLogLevel587(level) {
+    const validLevels587 = [
+        "debug",
+        "info",
+        "warn",
+        "error"
+    ];
+
+    return validLevels587.includes(level);
+}
+
+// 588. Filter logs by severity
+function filterLogsByLevel588(logs, level) {
+    if (!Array.isArray(logs)) {
+        return [];
+    }
+
+    return logs.filter(log => log.level === level);
+}
+
+// 589. Filter logs by date
+function filterLogsByDate589(logs, date) {
+    if (!Array.isArray(logs)) {
+        return [];
+    }
+
+    return logs.filter(log => {
+        const logDate589 = new Date(log.timestamp);
+
+        return (
+            !Number.isNaN(logDate589.getTime()) &&
+            logDate589.toISOString().slice(0, 10) === date
+        );
+    });
+}
+
+// 590. Count application errors
+function countApplicationErrors590(logs) {
+    if (!Array.isArray(logs)) {
+        return 0;
+    }
+
+    return logs.filter(log => log.level === "error").length;
+}
+
+// 591. Create standardized error record
+function createErrorRecord591(error, context = {}) {
+    return {
+        name: error?.name || "Error",
+        message: error?.message || "Unknown error",
+        context,
+        timestamp: new Date().toISOString()
+    };
+}
+
+// 592. Extract error message
+function extractErrorMessage592(error) {
+    if (error instanceof Error) {
+        return error.message;
+    }
+
+    if (typeof error === "string") {
+        return error;
+    }
+
+    return "An unknown error occurred";
+}
+
+// 593. Group errors by message
+function groupErrorsByMessage593(errors) {
+    if (!Array.isArray(errors)) {
+        return {};
+    }
+
+    return errors.reduce((groups, error) => {
+        const message = error?.message || "Unknown error";
+
+        groups[message] = (groups[message] || 0) + 1;
+
+        return groups;
+    }, {});
+}
+
+// 594. Calculate application error rate
+function calculateErrorRate594(totalRequests, failedRequests) {
+    if (
+        !Number.isFinite(totalRequests) ||
+        !Number.isFinite(failedRequests) ||
+        totalRequests <= 0 ||
+        failedRequests < 0 ||
+        failedRequests > totalRequests
+    ) {
+        return 0;
+    }
+
+    return Number(
+        ((failedRequests / totalRequests) * 100).toFixed(2)
+    );
+}
+
+// 595. Create application monitoring report
+function createMonitoringReport595(logs) {
+    const validLogs595 = Array.isArray(logs) ? logs : [];
+
+    return {
+        totalLogs: validLogs595.length,
+        errorCount: countApplicationErrors590(validLogs595),
+        warningCount: validLogs595.filter(
+            log => log.level === "warn"
+        ).length,
+        generatedAt: new Date().toISOString()
+    };
+}
