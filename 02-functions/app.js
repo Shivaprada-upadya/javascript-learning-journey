@@ -14674,3 +14674,108 @@ function createMonitoringReport595(logs) {
         generatedAt: new Date().toISOString()
     };
 }
+
+// 586. Create application log entry
+function createAppLog586(level, message) {
+    return {
+        level,
+        message,
+        timestamp: new Date().toISOString()
+    };
+}
+
+// 587. Create error log entry
+function createErrorLog587(error) {
+    return {
+        name: error?.name || "Error",
+        message: error?.message || "Unknown error",
+        timestamp: new Date().toISOString()
+    };
+}
+
+// 588. Check whether an error is critical
+function isCriticalError588(error) {
+    return Boolean(
+        error &&
+        (
+            error.critical === true ||
+            error.severity === "critical"
+        )
+    );
+}
+
+// 589. Format application log
+function formatAppLog589(log) {
+    if (!log || typeof log !== "object") {
+        return "";
+    }
+
+    return `[${log.timestamp}] ${log.level}: ${log.message}`;
+}
+
+// 590. Filter logs by level
+function filterLogsByLevel590(logs, level) {
+    if (!Array.isArray(logs)) {
+        return [];
+    }
+
+    return logs.filter(log => log.level === level);
+}
+
+// 591. Count application errors
+function countAppErrors591(logs) {
+    if (!Array.isArray(logs)) {
+        return 0;
+    }
+
+    return logs.filter(log => log.level === "error").length;
+}
+
+// 592. Create error tracking record
+function createErrorTrackingRecord592(error, source = "application") {
+    return {
+        id: crypto.randomUUID(),
+        errorName: error?.name || "Error",
+        message: error?.message || "Unknown error",
+        source,
+        occurredAt: new Date().toISOString()
+    };
+}
+
+// 593. Calculate error percentage
+function calculateErrorPercentage593(total, errors) {
+    if (
+        !Number.isFinite(total) ||
+        !Number.isFinite(errors) ||
+        total <= 0 ||
+        errors < 0 ||
+        errors > total
+    ) {
+        return 0;
+    }
+
+    return Number(((errors / total) * 100).toFixed(2));
+}
+
+// 594. Create application monitoring summary
+function createMonitoringSummary594(logs) {
+    if (!Array.isArray(logs)) {
+        logs = [];
+    }
+
+    return {
+        totalLogs: logs.length,
+        errors: logs.filter(log => log.level === "error").length,
+        warnings: logs.filter(log => log.level === "warning").length,
+        generatedAt: new Date().toISOString()
+    };
+}
+
+// 595. Check application health from logs
+function isApplicationHealthy595(logs) {
+    if (!Array.isArray(logs)) {
+        return false;
+    }
+
+    return !logs.some(log => log.level === "critical");
+}
