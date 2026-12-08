@@ -14779,3 +14779,104 @@ function isApplicationHealthy595(logs) {
 
     return !logs.some(log => log.level === "critical");
 }
+
+// 586. Create application log entry
+function createAppLogEntry586(level, message, metadata = {}) {
+    return {
+        level,
+        message,
+        metadata,
+        timestamp: new Date().toISOString()
+    };
+}
+
+// 587. Create information log
+function createInfoLog587(message, metadata = {}) {
+    return createAppLogEntry586("info", message, metadata);
+}
+
+// 588. Create warning log
+function createWarningLog588(message, metadata = {}) {
+    return createAppLogEntry586("warning", message, metadata);
+}
+
+// 589. Create error log
+function createErrorLog589(error, metadata = {}) {
+    return createAppLogEntry586(
+        "error",
+        error instanceof Error ? error.message : String(error),
+        metadata
+    );
+}
+
+// 590. Normalize error details
+function normalizeErrorDetails590(error) {
+    if (error instanceof Error) {
+        return {
+            name: error.name,
+            message: error.message,
+            stack: error.stack || null
+        };
+    }
+
+    return {
+        name: "UnknownError",
+        message: String(error),
+        stack: null
+    };
+}
+
+// 591. Create error tracking record
+function createErrorTrackingRecord591(error, context = {}) {
+    return {
+        id: crypto.randomUUID(),
+        ...normalizeErrorDetails590(error),
+        context,
+        timestamp: new Date().toISOString()
+    };
+}
+
+// 592. Check whether an error is a specific type
+function isErrorType592(error, errorName) {
+    return (
+        error instanceof Error &&
+        error.name === errorName
+    );
+}
+
+// 593. Create application event record
+function createAppEventRecord593(eventName, data = {}) {
+    return {
+        eventName,
+        data,
+        timestamp: Date.now()
+    };
+}
+
+// 594. Count application events
+function countAppEvents594(events, eventName) {
+    if (!Array.isArray(events)) {
+        return 0;
+    }
+
+    return events.filter(
+        event => event.eventName === eventName
+    ).length;
+}
+
+// 595. Create application monitoring summary
+function createAppMonitoringSummary595(logs, errors) {
+    const safeLogs = Array.isArray(logs) ? logs : [];
+    const safeErrors = Array.isArray(errors) ? errors : [];
+
+    return {
+        totalLogs: safeLogs.length,
+        totalErrors: safeErrors.length,
+        errorRate: safeLogs.length === 0
+            ? 0
+            : Number(
+                (safeErrors.length / safeLogs.length * 100).toFixed(2)
+            ),
+        generatedAt: new Date().toISOString()
+    };
+}
