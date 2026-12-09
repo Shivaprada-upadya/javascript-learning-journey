@@ -14880,3 +14880,93 @@ function createAppMonitoringSummary595(logs, errors) {
         generatedAt: new Date().toISOString()
     };
 }
+
+// 596. Get environment variable with fallback
+function getEnvValue596(key, fallback = null) {
+    const value = process.env[key];
+
+    return value === undefined || value === ""
+        ? fallback
+        : value;
+}
+
+// 597. Check whether environment variable exists
+function hasEnvValue597(key) {
+    return Boolean(
+        process.env[key] &&
+        process.env[key].trim()
+    );
+}
+
+// 598. Convert environment value to boolean
+function parseEnvBoolean598(value, fallback = false) {
+    if (typeof value !== "string") {
+        return fallback;
+    }
+
+    const normalized = value.trim().toLowerCase();
+
+    if (["true", "1", "yes", "on"].includes(normalized)) {
+        return true;
+    }
+
+    if (["false", "0", "no", "off"].includes(normalized)) {
+        return false;
+    }
+
+    return fallback;
+}
+
+// 599. Convert environment value to number
+function parseEnvNumber599(value, fallback = 0) {
+    if (typeof value !== "string" || value.trim() === "") {
+        return fallback;
+    }
+
+    const number = Number(value);
+
+    return Number.isFinite(number) ? number : fallback;
+}
+
+// 600. Validate required environment variables
+function validateRequiredEnv600(keys) {
+    if (!Array.isArray(keys)) {
+        return [];
+    }
+
+    return keys.filter(key => !hasEnvValue597(key));
+}
+
+// 601. Create application configuration
+function createAppConfig601(env = process.env) {
+    return {
+        appName: env.APP_NAME || "My Application",
+        environment: env.NODE_ENV || "development",
+        port: parseEnvNumber599(env.PORT, 3000),
+        debug: parseEnvBoolean598(env.DEBUG, false)
+    };
+}
+
+// 602. Check production environment
+function isProductionEnvironment602(env = process.env) {
+    return env.NODE_ENV === "production";
+}
+
+// 603. Check development environment
+function isDevelopmentEnvironment603(env = process.env) {
+    return env.NODE_ENV === "development";
+}
+
+// 604. Create feature flag
+function createFeatureFlag604(name, enabled = false) {
+    return {
+        name,
+        enabled: Boolean(enabled),
+        createdAt: new Date().toISOString()
+    };
+}
+
+// 605. Check whether feature flag is enabled
+function isFeatureEnabled605(flag) {
+    return Boolean(flag && flag.enabled === true);
+}
