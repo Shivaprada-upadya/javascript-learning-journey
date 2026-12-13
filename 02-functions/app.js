@@ -15303,3 +15303,128 @@ function clearTaskQueue635(queue) {
     queue.tasks.length = 0;
     return true;
 }
+
+// 636. Create a scheduled job
+function createScheduledJob636(name, runAt, payload = {}) {
+    const scheduledTime = new Date(runAt);
+
+    if (Number.isNaN(scheduledTime.getTime())) {
+        return null;
+    }
+
+    return {
+        id: crypto.randomUUID(),
+        name,
+        payload,
+        runAt: scheduledTime.toISOString(),
+        status: "scheduled"
+    };
+}
+
+// 637. Check whether a scheduled job is due
+function isScheduledJobDue637(job, currentTime = Date.now()) {
+    if (!job || job.status !== "scheduled") {
+        return false;
+    }
+
+    const runTime = Date.parse(job.runAt);
+
+    return Number.isFinite(runTime) && runTime <= currentTime;
+}
+
+// 638. Sort jobs by scheduled time
+function sortJobsBySchedule638(jobs) {
+    if (!Array.isArray(jobs)) {
+        return [];
+    }
+
+    return [...jobs].sort(
+        (a, b) => Date.parse(a.runAt) - Date.parse(b.runAt)
+    );
+}
+
+// 639. Create a prioritized task
+function createPriorityTask639(name, priority = 3, payload = {}) {
+    if (!Number.isInteger(priority) || priority < 1 || priority > 5) {
+        return null;
+    }
+
+    return {
+        id: crypto.randomUUID(),
+        name,
+        priority,
+        payload,
+        status: "pending"
+    };
+}
+
+// 640. Sort tasks by priority
+function sortTasksByPriority640(tasks) {
+    if (!Array.isArray(tasks)) {
+        return [];
+    }
+
+    return [...tasks].sort(
+        (a, b) => a.priority - b.priority
+    );
+}
+
+// 641. Get the highest-priority task
+function getHighestPriorityTask641(tasks) {
+    const sortedTasks = sortTasksByPriority640(tasks);
+
+    return sortedTasks[0] ?? null;
+}
+
+// 642. Create a worker record
+function createWorkerRecord642(workerName) {
+    return {
+        id: crypto.randomUUID(),
+        name: workerName,
+        status: "idle",
+        currentTaskId: null
+    };
+}
+
+// 643. Assign a task to a worker
+function assignTaskToWorker643(worker, task) {
+    if (
+        !worker ||
+        !task ||
+        worker.status !== "idle" ||
+        task.status !== "pending"
+    ) {
+        return null;
+    }
+
+    return {
+        ...worker,
+        status: "busy",
+        currentTaskId: task.id
+    };
+}
+
+// 644. Mark a worker as available
+function releaseWorker644(worker) {
+    if (!worker || worker.status !== "busy") {
+        return null;
+    }
+
+    return {
+        ...worker,
+        status: "idle",
+        currentTaskId: null
+    };
+}
+
+// 645. Count workers by status
+function countWorkersByStatus645(workers) {
+    if (!Array.isArray(workers)) {
+        return {};
+    }
+
+    return workers.reduce((counts, worker) => {
+        counts[worker.status] = (counts[worker.status] || 0) + 1;
+        return counts;
+    }, {});
+}
