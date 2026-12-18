@@ -16104,3 +16104,149 @@ function createWorkflowReport675(workflow) {
         generatedAt: new Date().toISOString()
     };
 }
+
+// 676. Create workflow execution state
+function createWorkflowState676(workflowId) {
+    return {
+        workflowId,
+        status: "pending",
+        currentTaskIndex: 0,
+        completedTasks: [],
+        failedTasks: [],
+        startedAt: null
+    };
+}
+
+// 677. Start workflow execution state
+function startWorkflowState677(state) {
+    if (!state || state.status !== "pending") {
+        return null;
+    }
+
+    return {
+        ...state,
+        status: "running",
+        startedAt: new Date().toISOString()
+    };
+}
+
+// 678. Record a completed workflow task
+function recordCompletedTask678(state, taskId) {
+    if (
+        !state ||
+        state.status !== "running" ||
+        state.completedTasks.includes(taskId)
+    ) {
+        return null;
+    }
+
+    return {
+        ...state,
+        completedTasks: [...state.completedTasks, taskId],
+        currentTaskIndex: state.currentTaskIndex + 1
+    };
+}
+
+// 679. Record a failed workflow task
+function recordFailedTask679(state, taskId, error) {
+    if (!state || state.status !== "running") {
+        return null;
+    }
+
+    return {
+        ...state,
+        failedTasks: [
+            ...state.failedTasks,
+            {
+                taskId,
+                error: error?.message || String(error),
+                failedAt: new Date().toISOString()
+            }
+        ]
+    };
+}
+
+// 680. Check whether workflow execution has failed
+function hasWorkflowFailed680(state) {
+    return Boolean(
+        state &&
+        state.failedTasks.length > 0
+    );
+}
+
+// 681. Pause workflow execution
+function pauseWorkflow681(state) {
+    if (!state || state.status !== "running") {
+        return null;
+    }
+
+    return {
+        ...state,
+        status: "paused",
+        pausedAt: new Date().toISOString()
+    };
+}
+
+// 682. Resume workflow execution
+function resumeWorkflow682(state) {
+    if (!state || state.status !== "paused") {
+        return null;
+    }
+
+    return {
+        ...state,
+        status: "running",
+        resumedAt: new Date().toISOString()
+    };
+}
+
+// 683. Cancel workflow execution
+function cancelWorkflow683(state) {
+    if (
+        !state ||
+        !["pending", "running", "paused"].includes(state.status)
+    ) {
+        return null;
+    }
+
+    return {
+        ...state,
+        status: "cancelled",
+        cancelledAt: new Date().toISOString()
+    };
+}
+
+// 684. Calculate workflow execution duration
+function calculateWorkflowDuration684(state) {
+    if (!state?.startedAt) {
+        return 0;
+    }
+
+    const startTime = Date.parse(state.startedAt);
+    const endTime = state.completedAt
+        ? Date.parse(state.completedAt)
+        : Date.now();
+
+    if (!Number.isFinite(startTime)) {
+        return 0;
+    }
+
+    return Math.max(0, endTime - startTime);
+}
+
+// 685. Create workflow execution summary
+function createWorkflowSummary685(state) {
+    if (!state) {
+        return null;
+    }
+
+    return {
+        workflowId: state.workflowId,
+        status: state.status,
+        completedTasks: state.completedTasks.length,
+        failedTasks: state.failedTasks.length,
+        currentTaskIndex: state.currentTaskIndex,
+        durationMs: calculateWorkflowDuration684(state),
+        generatedAt: new Date().toISOString()
+    };
+}
