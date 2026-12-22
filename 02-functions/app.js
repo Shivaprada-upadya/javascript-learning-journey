@@ -16657,3 +16657,177 @@ function getHealthyServices715(registry) {
             ...service
         }));
 }
+
+// 716. Create a load balancer
+function createLoadBalancer716(services = []) {
+    return {
+        services: [...services],
+        currentIndex: 0,
+        strategy: "round-robin"
+    };
+}
+
+// 717. Add a service to load balancer
+function addServiceToBalancer717(balancer, service) {
+    if (
+        !balancer ||
+        !Array.isArray(balancer.services) ||
+        !service
+    ) {
+        return false;
+    }
+
+    balancer.services.push(service);
+    return true;
+}
+
+// 718. Remove a service from load balancer
+function removeServiceFromBalancer718(balancer, serviceName) {
+    if (!Array.isArray(balancer?.services)) {
+        return false;
+    }
+
+    const initialLength = balancer.services.length;
+
+    balancer.services = balancer.services.filter(
+        service => service.name !== serviceName
+    );
+
+    balancer.currentIndex = 0;
+
+    return balancer.services.length < initialLength;
+}
+
+// 719. Select next service using round-robin
+function selectNextService719(balancer) {
+    if (!Array.isArray(balancer?.services)) {
+        return null;
+    }
+
+    const healthyServices = balancer.services.filter(
+        service => service.status === "healthy"
+    );
+
+    if (healthyServices.length === 0) {
+        return null;
+    }
+
+    const index = balancer.currentIndex % healthyServices.length;
+
+    balancer.currentIndex =
+        (balancer.currentIndex + 1) % healthyServices.length;
+
+    return healthyServices[index];
+}
+
+// 720. Create circuit breaker
+function createCircuitBreaker720(
+    failureThreshold = 3,
+    resetTimeoutMs = 5000
+) {
+    if (
+        !Number.isInteger(failureThreshold) ||
+        failureThreshold <= 0 ||
+        !Number.isFinite(resetTimeoutMs) ||
+        resetTimeoutMs < 0
+    ) {
+        return null;
+    }
+
+    return {
+        state: "closed",
+        failures: 0,
+        failureThreshold,
+        resetTimeoutMs,
+        openedAt: null
+    };
+}
+
+// 721. Record circuit breaker failure
+function recordCircuitFailure721(breaker) {
+    if (!breaker || breaker.state === "open") {
+        return false;
+    }
+
+    breaker.failures++;
+
+    if (breaker.failures >= breaker.failureThreshold) {
+        breaker.state = "open";
+        breaker.openedAt = Date.now();
+    }
+
+    return true;
+}
+
+// 722. Record circuit breaker success
+function recordCircuitSuccess722(breaker) {
+    if (!breaker) {
+        return false;
+    }
+
+    breaker.failures = 0;
+    breaker.state = "closed";
+    breaker.openedAt = null;
+
+    return true;
+}
+
+// 723. Check whether circuit breaker allows requests
+function canCircuitAllowRequest723(breaker, currentTime = Date.now()) {
+    if (!breaker) {
+        return false;
+    }
+
+    if (breaker.state === "closed") {
+        return true;
+    }
+
+    if (breaker.state === "half-open") {
+        return true;
+    }
+
+    if (breaker.state === "open") {
+        if (
+            currentTime - breaker.openedAt >=
+            breaker.resetTimeoutMs
+        ) {
+            breaker.state = "half-open";
+            return true;
+        }
+
+        return false;
+    }
+
+    return false;
+}
+
+// 724. Get circuit breaker status
+function getCircuitBreakerStatus724(breaker) {
+    if (!breaker) {
+        return null;
+    }
+
+    return {
+        state: breaker.state,
+        failures: breaker.failures,
+        failureThreshold: breaker.failureThreshold,
+        openedAt: breaker.openedAt
+    };
+}
+
+// 725. Create service resilience report
+function createServiceResilienceReport725(services, breaker) {
+    const safeServices = Array.isArray(services) ? services : [];
+
+    return {
+        totalServices: safeServices.length,
+        healthyServices: safeServices.filter(
+            service => service.status === "healthy"
+        ).length,
+        unhealthyServices: safeServices.filter(
+            service => service.status !== "healthy"
+        ).length,
+        circuitBreaker: getCircuitBreakerStatus724(breaker),
+        generatedAt: new Date().toISOString()
+    };
+}
