@@ -16922,3 +16922,109 @@ function generateAccessReport735(acl) {
         roles: [...new Set(acl.rules.map(rule => rule.role))]
     };
 }
+
+// 736. Create an API key manager
+function createApiKeyManager736() {
+    return {
+        keys: new Map()
+    };
+}
+
+// 737. Register an API key
+function registerApiKey737(manager, userId, apiKey) {
+    if (!manager || !(manager.keys instanceof Map)) {
+        throw new Error("Invalid API key manager");
+    }
+
+    if (!userId || !apiKey) {
+        throw new Error("User ID and API key are required");
+    }
+
+    manager.keys.set(apiKey, {
+        userId,
+        active: true,
+        createdAt: new Date().toISOString()
+    });
+
+    return true;
+}
+
+// 738. Validate an API key
+function validateApiKey738(manager, apiKey) {
+    const record = manager?.keys?.get(apiKey);
+
+    return Boolean(record && record.active);
+}
+
+// 739. Get API key details
+function getApiKeyDetails739(manager, apiKey) {
+    const record = manager?.keys?.get(apiKey);
+
+    if (!record) return null;
+
+    return { ...record };
+}
+
+// 740. Revoke an API key
+function revokeApiKey740(manager, apiKey) {
+    const record = manager?.keys?.get(apiKey);
+
+    if (!record) return false;
+
+    record.active = false;
+    record.revokedAt = new Date().toISOString();
+
+    return true;
+}
+
+// 741. Remove an API key
+function removeApiKey741(manager, apiKey) {
+    return manager?.keys?.delete(apiKey) ?? false;
+}
+
+// 742. Check API key ownership
+function checkApiKeyOwnership742(manager, apiKey, userId) {
+    const record = manager?.keys?.get(apiKey);
+
+    return Boolean(
+        record &&
+        record.active &&
+        record.userId === userId
+    );
+}
+
+// 743. Create a token validation result
+function createTokenValidationResult743(valid, reason = "") {
+    return {
+        valid: Boolean(valid),
+        reason,
+        checkedAt: new Date().toISOString()
+    };
+}
+
+// 744. Validate a token expiry
+function validateTokenExpiry744(expiresAt, currentTime = Date.now()) {
+    const expiryTime = new Date(expiresAt).getTime();
+
+    if (!Number.isFinite(expiryTime)) {
+        return false;
+    }
+
+    return currentTime < expiryTime;
+}
+
+// 745. Generate an API security report
+function createApiSecurityReport745(manager) {
+    if (!manager || !(manager.keys instanceof Map)) {
+        throw new Error("Invalid API key manager");
+    }
+
+    const records = [...manager.keys.values()];
+
+    return {
+        totalKeys: records.length,
+        activeKeys: records.filter(key => key.active).length,
+        revokedKeys: records.filter(key => !key.active).length,
+        generatedAt: new Date().toISOString()
+    };
+}
