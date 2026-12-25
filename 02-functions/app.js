@@ -17192,3 +17192,138 @@ function createRequestIntegrityReport755(request, secret) {
         status: valid ? "Request verified" : "Request rejected"
     };
 }
+
+// 756. Create a webhook configuration
+function createWebhookConfig756(url, secret) {
+    if (!url || !secret) {
+        throw new Error("Webhook URL and secret are required");
+    }
+
+    return {
+        url,
+        secret,
+        active: true,
+        createdAt: new Date().toISOString()
+    };
+}
+
+// 757. Create a webhook event
+function createWebhookEvent757(eventType, payload) {
+    if (!eventType) {
+        throw new Error("Event type is required");
+    }
+
+    return {
+        id: require("crypto").randomUUID(),
+        eventType,
+        payload,
+        createdAt: new Date().toISOString()
+    };
+}
+
+// 758. Generate a webhook signature
+function generateWebhookSignature758(payload, secret) {
+    if (!secret) {
+        throw new Error("Webhook secret is required");
+    }
+
+    const crypto = require("crypto");
+
+    return crypto
+        .createHmac("sha256", secret)
+        .update(JSON.stringify(payload))
+        .digest("hex");
+}
+
+// 759. Verify a webhook signature
+function verifyWebhookSignature759(payload, secret, signature) {
+    if (
+        !secret ||
+        typeof signature !== "string" ||
+        !/^[a-f0-9]{64}$/i.test(signature)
+    ) {
+        return false;
+    }
+
+    const crypto = require("crypto");
+
+    const expected = generateWebhookSignature758(payload, secret);
+
+    return crypto.timingSafeEqual(
+        Buffer.from(expected, "hex"),
+        Buffer.from(signature, "hex")
+    );
+}
+
+// 760. Check webhook configuration status
+function isWebhookActive760(config) {
+    return Boolean(config && config.active === true);
+}
+
+// 761. Disable a webhook
+function disableWebhook761(config) {
+    if (!config) return false;
+
+    config.active = false;
+    config.disabledAt = new Date().toISOString();
+
+    return true;
+}
+
+// 762. Validate webhook event structure
+function validateWebhookEvent762(event) {
+    return Boolean(
+        event &&
+        typeof event.id === "string" &&
+        typeof event.eventType === "string" &&
+        event.eventType.length > 0 &&
+        Object.prototype.hasOwnProperty.call(event, "payload") &&
+        typeof event.createdAt === "string" &&
+        Number.isFinite(Date.parse(event.createdAt))
+    );
+}
+
+// 763. Create a webhook delivery record
+function createWebhookDelivery763(eventId, status = "pending") {
+    const allowedStatuses = ["pending", "success", "failed"];
+
+    if (!allowedStatuses.includes(status)) {
+        throw new Error("Invalid delivery status");
+    }
+
+    return {
+        eventId,
+        status,
+        attempts: 0,
+        lastAttemptAt: null,
+        createdAt: new Date().toISOString()
+    };
+}
+
+// 764. Update webhook delivery status
+function updateWebhookDelivery764(delivery, status) {
+    const allowedStatuses = ["pending", "success", "failed"];
+
+    if (!delivery || !allowedStatuses.includes(status)) {
+        return false;
+    }
+
+    delivery.status = status;
+    delivery.attempts += 1;
+    delivery.lastAttemptAt = new Date().toISOString();
+
+    return true;
+}
+
+// 765. Generate a webhook security report
+function createWebhookSecurityReport765(config, event, delivery) {
+    return {
+        webhookActive: isWebhookActive760(config),
+        eventValid: validateWebhookEvent762(event),
+        deliveryStatus: delivery?.status ?? "unknown",
+        deliveryAttempts: delivery?.attempts ?? 0,
+        generatedAt: new Date().toISOString()
+    };
+}
+
+
