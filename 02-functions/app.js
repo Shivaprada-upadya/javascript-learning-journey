@@ -17028,3 +17028,167 @@ function createApiSecurityReport745(manager) {
         generatedAt: new Date().toISOString()
     };
 }
+
+const crypto746 = require("crypto");
+
+// 746. Create an HMAC signature
+function createHmacSignature746(payload, secret) {
+    if (!secret) {
+        throw new Error("Secret is required");
+    }
+
+    return crypto746
+        .createHmac("sha256", secret)
+        .update(String(payload))
+        .digest("hex");
+}
+
+// 747. Verify an HMAC signature
+function verifyHmacSignature747(payload, secret, signature) {
+    if (!secret || !signature) return false;
+
+    const expected = createHmacSignature746(payload, secret);
+
+    const expectedBuffer = Buffer.from(expected, "hex");
+    const receivedBuffer = Buffer.from(signature, "hex");
+
+    if (
+        expectedBuffer.length !== receivedBuffer.length ||
+        !/^[a-f0-9]+$/i.test(signature)
+    ) {
+        return false;
+    }
+
+    return crypto746.timingSafeEqual(
+        expectedBuffer,
+        receivedBuffer
+    );
+}
+
+// 748. Create a signed API request
+function createSignedRequest748(method, path, body, secret) {
+    const timestamp = Date.now();
+
+    const payload = JSON.stringify({
+        method: String(method).toUpperCase(),
+        path,
+        body,
+        timestamp
+    });
+
+    return {
+        method: String(method).toUpperCase(),
+        path,
+        body,
+        timestamp,
+        signature: createHmacSignature746(payload, secret)
+    };
+}
+
+// 749. Verify a signed API request
+function verifySignedRequest749(request, secret, maxAgeMs = 300000) {
+    if (!request || !Number.isFinite(request.timestamp)) {
+        return false;
+    }
+
+    const age = Date.now() - request.timestamp;
+
+    if (age < 0 || age > maxAgeMs) {
+        return false;
+    }
+
+    const payload = JSON.stringify({
+        method: String(request.method).toUpperCase(),
+        path: request.path,
+        body: request.body,
+        timestamp: request.timestamp
+    });
+
+    return verifyHmacSignature747(
+        payload,
+        secret,
+        request.signature
+    );
+}
+
+// 750. Create a request fingerprint
+function createRequestFingerprint750(method, path, body) {
+    const payload = JSON.stringify({
+        method: String(method).toUpperCase(),
+        path,
+        body
+    });
+
+    return crypto746
+        .createHash("sha256")
+        .update(payload)
+        .digest("hex");
+}
+
+// 751. Compare request fingerprints
+function compareRequestFingerprints751(first, second) {
+    if (
+        typeof first !== "string" ||
+        typeof second !== "string" ||
+        first.length !== 64 ||
+        second.length !== 64 ||
+        !/^[a-f0-9]+$/i.test(first) ||
+        !/^[a-f0-9]+$/i.test(second)
+    ) {
+        return false;
+    }
+
+    return crypto746.timingSafeEqual(
+        Buffer.from(first, "hex"),
+        Buffer.from(second, "hex")
+    );
+}
+
+// 752. Create a request signing configuration
+function createSigningConfig752(secret, algorithm = "sha256") {
+    if (!secret) {
+        throw new Error("Signing secret is required");
+    }
+
+    if (algorithm !== "sha256") {
+        throw new Error("Unsupported signing algorithm");
+    }
+
+    return {
+        secret,
+        algorithm,
+        enabled: true
+    };
+}
+
+// 753. Sign a request using configuration
+function signRequestWithConfig753(config, payload) {
+    if (!config?.enabled || !config.secret) {
+        throw new Error("Signing is disabled or invalid");
+    }
+
+    return crypto746
+        .createHmac(config.algorithm, config.secret)
+        .update(String(payload))
+        .digest("hex");
+}
+
+// 754. Disable request signing
+function disableRequestSigning754(config) {
+    if (!config) return false;
+
+    config.enabled = false;
+    return true;
+}
+
+// 755. Create a request integrity report
+function createRequestIntegrityReport755(request, secret) {
+    const valid = verifySignedRequest749(request, secret);
+
+    return {
+        valid,
+        timestamp: request?.timestamp ?? null,
+        checkedAt: new Date().toISOString(),
+        status: valid ? "Request verified" : "Request rejected"
+    };
+}
