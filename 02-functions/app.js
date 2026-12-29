@@ -17564,3 +17564,136 @@ function createWebhookSecurityReport765(config, event, delivery) {
         generatedAt: new Date().toISOString()
     };
 }
+
+// 766. Create a webhook delivery queue
+function createWebhookQueue766() {
+    return {
+        items: [],
+        processing: false
+    };
+}
+
+// 767. Add an event to the webhook queue
+function enqueueWebhookEvent767(queue, event) {
+    if (!queue || !Array.isArray(queue.items)) {
+        throw new Error("Invalid webhook queue");
+    }
+
+    if (!event || !event.id) {
+        throw new Error("Valid webhook event is required");
+    }
+
+    queue.items.push({
+        event,
+        attempts: 0,
+        status: "pending",
+        addedAt: new Date().toISOString()
+    });
+
+    return queue.items.length;
+}
+
+// 768. Get the next pending webhook
+function getNextWebhook768(queue) {
+    if (!queue || !Array.isArray(queue.items)) {
+        return null;
+    }
+
+    return queue.items.find(item => item.status === "pending") ?? null;
+}
+
+// 769. Calculate webhook retry delay
+function calculateWebhookRetryDelay769(
+    attempt,
+    baseDelayMs = 1000,
+    maxDelayMs = 60000
+) {
+    if (!Number.isInteger(attempt) || attempt < 1) {
+        throw new Error("Attempt must be a positive integer");
+    }
+
+    return Math.min(
+        baseDelayMs * (2 ** (attempt - 1)),
+        maxDelayMs
+    );
+}
+
+// 770. Mark webhook delivery as successful
+function markWebhookSuccess770(queue, eventId) {
+    const item = queue?.items?.find(
+        entry => entry.event.id === eventId
+    );
+
+    if (!item) return false;
+
+    item.status = "success";
+    item.completedAt = new Date().toISOString();
+
+    return true;
+}
+
+// 771. Mark webhook delivery as failed
+function markWebhookFailure771(queue, eventId, maxAttempts = 5) {
+    const item = queue?.items?.find(
+        entry => entry.event.id === eventId
+    );
+
+    if (!item) return false;
+
+    item.attempts += 1;
+    item.lastAttemptAt = new Date().toISOString();
+
+    if (item.attempts >= maxAttempts) {
+        item.status = "failed";
+    } else {
+        item.status = "pending";
+        item.nextRetryDelayMs = calculateWebhookRetryDelay769(
+            item.attempts
+        );
+    }
+
+    return true;
+}
+
+// 772. Get webhook queue statistics
+function getWebhookQueueStats772(queue) {
+    const items = queue?.items ?? [];
+
+    return {
+        total: items.length,
+        pending: items.filter(item => item.status === "pending").length,
+        successful: items.filter(item => item.status === "success").length,
+        failed: items.filter(item => item.status === "failed").length
+    };
+}
+
+// 773. Remove completed webhook events
+function removeCompletedWebhooks773(queue) {
+    if (!queue || !Array.isArray(queue.items)) {
+        return 0;
+    }
+
+    const previousLength = queue.items.length;
+
+    queue.items = queue.items.filter(
+        item => item.status !== "success"
+    );
+
+    return previousLength - queue.items.length;
+}
+
+// 774. Get failed webhook events
+function getFailedWebhooks774(queue) {
+    return (queue?.items ?? [])
+        .filter(item => item.status === "failed")
+        .map(item => ({ ...item }));
+}
+
+// 775. Generate a webhook queue report
+function createWebhookQueueReport775(queue) {
+    return {
+        ...getWebhookQueueStats772(queue),
+        processing: Boolean(queue?.processing),
+        generatedAt: new Date().toISOString()
+    };
+}
