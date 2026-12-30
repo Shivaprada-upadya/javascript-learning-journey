@@ -17697,3 +17697,163 @@ function createWebhookQueueReport775(queue) {
         generatedAt: new Date().toISOString()
     };
 }
+
+// 776. Create a message broker
+function createMessageBroker776() {
+    return {
+        topics: new Map(),
+        messageHistory: []
+    };
+}
+
+// 777. Create a message topic
+function createMessageTopic777(broker, topicName) {
+    if (!broker || !(broker.topics instanceof Map)) {
+        throw new Error("Invalid message broker");
+    }
+
+    if (!topicName) {
+        throw new Error("Topic name is required");
+    }
+
+    if (broker.topics.has(topicName)) {
+        return false;
+    }
+
+    broker.topics.set(topicName, {
+        subscribers: new Map()
+    });
+
+    return true;
+}
+
+// 778. Subscribe to a message topic
+function subscribeToTopic778(broker, topicName, subscriberId, handler) {
+    const topic = broker?.topics?.get(topicName);
+
+    if (!topic || !subscriberId || typeof handler !== "function") {
+        return false;
+    }
+
+    topic.subscribers.set(subscriberId, handler);
+    return true;
+}
+
+// 779. Unsubscribe from a message topic
+function unsubscribeFromTopic779(broker, topicName, subscriberId) {
+    const topic = broker?.topics?.get(topicName);
+
+    if (!topic) return false;
+
+    return topic.subscribers.delete(subscriberId);
+}
+
+// 780. Publish a message to a topic
+function publishTopicMessage780(broker, topicName, payload) {
+    const topic = broker?.topics?.get(topicName);
+
+    if (!topic) {
+        throw new Error("Topic does not exist");
+    }
+
+    const message = {
+        id: require("crypto").randomUUID(),
+        topicName,
+        payload,
+        publishedAt: new Date().toISOString()
+    };
+
+    broker.messageHistory.push(message);
+
+    const results = [];
+
+    for (const [subscriberId, handler] of topic.subscribers) {
+        try {
+            handler(payload, message);
+            results.push({
+                subscriberId,
+                success: true
+            });
+        } catch (error) {
+            results.push({
+                subscriberId,
+                success: false,
+                error: error.message
+            });
+        }
+    }
+
+    return {
+        message,
+        subscriberResults: results
+    };
+}
+
+// 781. Get topic subscriber count
+function getTopicSubscriberCount781(broker, topicName) {
+    const topic = broker?.topics?.get(topicName);
+
+    return topic ? topic.subscribers.size : 0;
+}
+
+// 782. Get message history
+function getMessageHistory782(broker, topicName = null) {
+    if (!broker || !Array.isArray(broker.messageHistory)) {
+        return [];
+    }
+
+    return broker.messageHistory
+        .filter(message => !topicName || message.topicName === topicName)
+        .map(message => ({ ...message }));
+}
+
+// 783. Delete a message topic
+function deleteMessageTopic783(broker, topicName) {
+    if (!broker?.topics) return false;
+
+    return broker.topics.delete(topicName);
+}
+
+// 784. Clear message history
+function clearMessageHistory784(broker, topicName = null) {
+    if (!broker || !Array.isArray(broker.messageHistory)) {
+        return 0;
+    }
+
+    const previousLength = broker.messageHistory.length;
+
+    if (topicName === null) {
+        broker.messageHistory = [];
+    } else {
+        broker.messageHistory = broker.messageHistory.filter(
+            message => message.topicName !== topicName
+        );
+    }
+
+    return previousLength - broker.messageHistory.length;
+}
+
+// 785. Generate a message broker report
+function createMessageBrokerReport785(broker) {
+    if (!broker || !(broker.topics instanceof Map)) {
+        throw new Error("Invalid message broker");
+    }
+
+    const topics = [...broker.topics.entries()].map(
+        ([name, topic]) => ({
+            name,
+            subscriberCount: topic.subscribers.size
+        })
+    );
+
+    return {
+        totalTopics: topics.length,
+        totalSubscribers: topics.reduce(
+            (total, topic) => total + topic.subscriberCount,
+            0
+        ),
+        totalMessages: broker.messageHistory.length,
+        topics,
+        generatedAt: new Date().toISOString()
+    };
+}
