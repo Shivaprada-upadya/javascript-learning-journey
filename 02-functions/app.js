@@ -17857,3 +17857,156 @@ function createMessageBrokerReport785(broker) {
         generatedAt: new Date().toISOString()
     };
 }
+
+// 786. Create a reliable message queue
+function createReliableMessageQueue786() {
+    return {
+        messages: [],
+        deadLetterQueue: []
+    };
+}
+
+// 787. Add a message to the queue
+function addQueueMessage787(queue, payload, maxAttempts = 3) {
+    if (!queue || !Array.isArray(queue.messages)) {
+        throw new Error("Invalid message queue");
+    }
+
+    if (!Number.isInteger(maxAttempts) || maxAttempts < 1) {
+        throw new Error("Maximum attempts must be positive");
+    }
+
+    const message = {
+        id: require("crypto").randomUUID(),
+        payload,
+        status: "pending",
+        attempts: 0,
+        maxAttempts,
+        createdAt: new Date().toISOString()
+    };
+
+    queue.messages.push(message);
+
+    return { ...message };
+}
+
+// 788. Get the next pending message
+function getNextQueueMessage788(queue) {
+    if (!queue || !Array.isArray(queue.messages)) {
+        return null;
+    }
+
+    return queue.messages.find(
+        message => message.status === "pending"
+    ) ?? null;
+}
+
+// 789. Mark a message as processing
+function markMessageProcessing789(queue, messageId) {
+    const message = queue?.messages?.find(
+        item => item.id === messageId
+    );
+
+    if (!message || message.status !== "pending") {
+        return false;
+    }
+
+    message.status = "processing";
+    message.attempts += 1;
+    message.processingStartedAt = new Date().toISOString();
+
+    return true;
+}
+
+// 790. Acknowledge successful message processing
+function acknowledgeQueueMessage790(queue, messageId) {
+    const message = queue?.messages?.find(
+        item => item.id === messageId
+    );
+
+    if (!message || message.status !== "processing") {
+        return false;
+    }
+
+    message.status = "acknowledged";
+    message.acknowledgedAt = new Date().toISOString();
+
+    return true;
+}
+
+// 791. Reject a message
+function rejectQueueMessage791(queue, messageId, reason = "Processing failed") {
+    const message = queue?.messages?.find(
+        item => item.id === messageId
+    );
+
+    if (!message || message.status !== "processing") {
+        return false;
+    }
+
+    message.lastError = reason;
+
+    if (message.attempts >= message.maxAttempts) {
+        message.status = "dead-lettered";
+
+        queue.deadLetterQueue.push({
+            ...message,
+            deadLetteredAt: new Date().toISOString()
+        });
+    } else {
+        message.status = "pending";
+    }
+
+    return true;
+}
+
+// 792. Get dead-letter messages
+function getDeadLetterMessages792(queue) {
+    return (queue?.deadLetterQueue ?? []).map(
+        message => ({ ...message })
+    );
+}
+
+// 793. Retry a dead-letter message
+function retryDeadLetterMessage793(queue, messageId) {
+    const index = queue?.deadLetterQueue?.findIndex(
+        message => message.id === messageId
+    );
+
+    if (index === undefined || index < 0) {
+        return false;
+    }
+
+    const [message] = queue.deadLetterQueue.splice(index, 1);
+
+    queue.messages.push({
+        ...message,
+        status: "pending",
+        attempts: 0,
+        maxAttempts: 3,
+        retriedAt: new Date().toISOString()
+    });
+
+    return true;
+}
+
+// 794. Get message queue statistics
+function getReliableQueueStats794(queue) {
+    const messages = queue?.messages ?? [];
+
+    return {
+        total: messages.length,
+        pending: messages.filter(item => item.status === "pending").length,
+        processing: messages.filter(item => item.status === "processing").length,
+        acknowledged: messages.filter(item => item.status === "acknowledged").length,
+        deadLettered: queue?.deadLetterQueue?.length ?? 0
+    };
+}
+
+// 795. Generate a message reliability report
+function createMessageReliabilityReport795(queue) {
+    return {
+        ...getReliableQueueStats794(queue),
+        generatedAt: new Date().toISOString()
+    };
+}
